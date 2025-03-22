@@ -1,0 +1,15 @@
+[project]
+name = "colorcorrection"
+description = "A custom node for ComfyUI that performs color correction on clothing in face-swapped images. This node helps maintain the original clothing color when using face swap tools, addressing common color shifts that occur during the face swap process."
+version = "1.0.0"
+license = {file = "LICENSE"}
+dependencies = ["numpy", "opencv-python", "torch", "pillow"]
+
+[project.urls]
+Repository = "https://github.com/zaheenrahman/ComfyUI-ColorCorrection"
+#  Used by Comfy Registry https://comfyregistry.org
+
+[tool.comfy]
+PublisherId = ""
+DisplayName = "ComfyUI-ColorCorrection"
+Icon = ""
