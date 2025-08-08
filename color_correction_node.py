@@ -66,6 +66,35 @@ class ClothingColorCorrectionNode:
             orig_mask = clothing_mask[b].cpu().numpy()
             out_img = output_image[b].cpu().numpy()
             out_mask = output_mask[b].cpu().numpy()
+
+            ## Handle the case when mask has 3 dimensions with C=1
+            ## cv::binary_op expects the Mask to be in 2d array of (H,w) not a 3d array (1,H,W), Even though Channel dimension=1 
+            ## i.e, (C=1, H,W) not allowed.
+            # (C, H, W) -> (H, W)
+            shape = orig_mask.shape
+            if orig_mask.ndim == 3 and shape[0] == 1 and shape[1]>1 and shape[2]>1 :  # likely (C, H, W)
+                orig_mask =  orig_mask.transpose(1, 2, 0)
+                orig_mask = np.squeeze(orig_mask)  # shape becomes (H, W)
+            # (H, W, C) already
+            elif orig_mask.ndim == 3 and shape[2] == 1 and shape[0]>1 and shape[1]>1 :  # likely (H, W, C)
+                orig_mask = np.squeeze(orig_mask)  # shape becomes (H, W)
+            elif orig_mask.ndim == 2:
+                pass
+            else:
+                raise ValueError(f"Unexpected orig_mask shape: {shape}")
+ 
+            # (C, H, W) -> (H, W)
+            shape = out_mask.shape
+            if out_mask.ndim == 3 and shape[0] == 1 and shape[1]>1 and shape[2]>1 :  # likely (C, H, W)
+                out_mask =  out_mask.transpose(1, 2, 0)
+                out_mask = np.squeeze(out_mask)  # shape becomes (H, W)
+            # (H, W, C) already
+            elif out_mask.ndim == 3 and shape[2] == 1 and shape[0]>1 and shape[1]>1 :  # likely (H, W, C)
+                out_mask = np.squeeze(out_mask)  # shape becomes (H, W)
+            elif orig_mask.ndim == 2:
+                pass
+            else:
+                raise ValueError(f"Unexpected out_mask shape: {shape}")
             
             # Convert to uint8 for OpenCV
             orig_img_uint8 = (np.clip(orig_img * 255.0, 0, 255)).astype(np.uint8)
@@ -365,4 +394,5 @@ NODE_CLASS_MAPPINGS = {
 # Display name for the node in UI
 NODE_DISPLAY_NAME_MAPPINGS = {
     "ClothingColorCorrection": "Clothing Color Correction"
+
 } 
